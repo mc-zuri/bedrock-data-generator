@@ -70,6 +70,7 @@ Files go into `data/bedrock/<version>/` inside the minecraft-data checkout, with
 
 - Versions use the exact builds pinned in [versions.json](versions.json), otherwise the newest release build with the same major.minor.patch. Previews are excluded.
 - Only existing minecraft-data versions are updated. Missing source data keeps the existing output; an explicitly empty source can remove its entry, such as unavailable instruments.
+  A version not extracted yet that shared the previous version's file, as minecraft-data's version bump leaves it, follows that version's new entry.
 - Identical data shares the previous version's file. Unreferenced generated files are removed, and rerunning with the same inputs changes nothing.
 - Generators update schemas where needed to represent Bedrock data. Blocks are checked unique by ID and items by name rather than by Ajv's `uniqueItems`, which compares every entry with every other and pushes minecraft-data's test suite past its 40-second limit. Block and item IDs come from Bedrock; translations preserve embedded `=` and `#` that older minecraft-data files truncated.
 

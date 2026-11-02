@@ -75,7 +75,7 @@ function kind(definition: EntityDefinition | undefined): { type: string; categor
 
 function entitiesJson(data: BedrockData, build: string): Entity[] {
   const { entities, definitions } = data.entities(build)
-  const lang = strings(data.language(build))
+  const lang = strings(data.language(build), build)
   return [...entities]
     .sort((a, b) => a.id - b.id)
     .map((e, i) => {

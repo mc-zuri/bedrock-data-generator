@@ -1,9 +1,14 @@
 import type { Language } from '../../bedrockData.ts'
+import { clientStrings } from './clientStrings.ts'
 
-/** Every string of the language's packs, a key of the vanilla pack's over the others' */
-export function strings(language: Language): Map<string, string> {
+/** Every string of the language's packs, a key of the vanilla pack's over the others', then the build's client-only ones */
+export function strings(language: Language, build: string): Map<string, string> {
   const out = new Map<string, string>()
-  const packs = [language.packs.vanilla ?? {}, ...Object.entries(language.packs).flatMap(([name, pack]) => (name === 'vanilla' ? [] : [pack]))]
+  const packs = [
+    language.packs.vanilla ?? {},
+    ...Object.entries(language.packs).flatMap(([name, pack]) => (name === 'vanilla' ? [] : [pack])),
+    Object.fromEntries(clientStrings(build)),
+  ]
 
   for (const pack of packs) {
     for (const [key, value] of Object.entries(pack)) {

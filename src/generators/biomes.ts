@@ -62,7 +62,7 @@ function biomeCategory(tags: ReadonlySet<string>): string | undefined {
 }
 
 function biomesJson(data: BedrockData, build: string): Biome[] {
-  const lang = strings(data.language(build))
+  const lang = strings(data.language(build), build)
   return data
     .biomes(build)
     .flatMap(({ id, name, definition: d }) => {

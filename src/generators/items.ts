@@ -53,7 +53,7 @@ function noName(build: string, item: { name: string; descriptionName: string }):
 
 function itemsJson(data: BedrockData, build: string, committed: (key: string) => string | undefined): Item[] {
   const { items, creative } = data.items(build)
-  const lang = strings(data.language(build))
+  const lang = strings(data.language(build), build)
   const committedName = committedNames(committed('items'))
   const blockStates = creativeBlockStates(creative)
   const obtainable = new Set(creative.map((c) => c.item))

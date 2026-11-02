@@ -1,6 +1,7 @@
 // effects.json: every mob effect the game has (effects.json.gz), by the id the server sends a client for it:
 // - name: its name in PascalCase, as minecraft-data writes effect names (fatal_poison -> FatalPoison);
-// - displayName: the language's string for its description id, without the space some have before it;
+// - displayName: the language's string for its description id, without the space some have before it (1.26.60's
+//   freezing: the client's, utils/clientStrings.ts, the server's language has no effect.freezing);
 // - type: bad where the game marks it harmful, else good.
 // Every bedrock version used Java's effects.json before, whose ids are not Bedrock's from 24 on.
 import type { BedrockData } from '../bedrockData.ts'
@@ -20,7 +21,7 @@ function pascalCase(name: string): string {
 }
 
 function effectsJson(data: BedrockData, build: string): Effect[] {
-  const lang = strings(data.language(build))
+  const lang = strings(data.language(build), build)
   return data.effects(build).map((e) => {
     const displayName = lang.get(e.descriptionId)?.trim()
 

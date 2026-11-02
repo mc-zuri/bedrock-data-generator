@@ -1,8 +1,8 @@
 // Each generator's file of every version minecraft-data has into its checkout, and dataPaths.json. Oldest version
 // first, a version whose file would say what the previous version's says gets none of its own: its entry points to
 // that version's. A file that already says the same stays as it is written; one no version points to any more is
-// deleted. A version made from no build bedrock-data has (0.14, or one not extracted yet) is left as it is. Only what
-// changes is printed. Nothing is committed.
+// deleted. A version made from no build bedrock-data has (0.14, or one not extracted yet) is left as it is, but for
+// sharing the version before's file where it did. Only what changes is printed. Nothing is committed.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -145,19 +145,33 @@ export function publish(g: Generator, mcData: string, bedrock: Record<string, En
   }
   const rewritten = new Set<string>()
   const generated: string[] = []
-  const notBuilt: string[] = []
+  // versions with no build that share no file with the version before: their entry is left as it is
+  const left: string[] = []
   let previous: { meaning: string; dir: string } | undefined
+  const versions = Object.keys(bedrock).sort(compareVersions)
+  // each version's entry as minecraft-data had it, before this run moved any
+  const was = new Map(versions.map((v) => [v, bedrock[v][g.key]]))
 
-  for (const v of Object.keys(bedrock).sort(compareVersions)) {
+  for (const [i, v] of versions.entries()) {
     const entry = bedrock[v]
     const current: string | undefined = entry[g.key]
     const build = buildFor(v, pins, data.releases)
     if (build === undefined || !g.has(data, build)) {
-      // left as it is: the next version compares with what this one points to
+      // left as it is, but where it pointed where the version before did (minecraft-data's version bump makes it so)
+      // it still does: else it keeps the older file, and minecraft-data's tests refuse a version going back to one
       counts.notBuilt++
-      notBuilt.push(v)
-      const meaning = meaningIn(current)
-      previous = current === undefined || meaning === undefined ? undefined : { meaning, dir: current }
+      const before = versions[i - 1]
+      const shared = i > 0 && current !== undefined && current === was.get(before)
+      const dir = shared ? bedrock[before][g.key] : current
+      if (!shared) left.push(v)
+      if (dir !== current) {
+        const { [g.key]: _, ...rest } = entry
+        bedrock[v] = dir === undefined ? rest : withKey(entry, g.key, g.after, dir)
+        console.log(`  ${v.padEnd(9)} ${g.key} (no build): as ${before}, ${current} -> ${dir ?? 'no entry'}`)
+      }
+      // the next version compares with what this one points to
+      const meaning = meaningIn(dir)
+      previous = dir === undefined || meaning === undefined ? undefined : { meaning, dir }
       continue
     }
     generated.push(v)
@@ -213,7 +227,7 @@ export function publish(g: Generator, mcData: string, bedrock: Record<string, En
     counts.deleted++
     console.log(`  ${dir}/${g.key}.json deleted: no version points to it`)
   }
-  for (const v of notBuilt) {
+  for (const v of left) {
     const dir = bedrock[v][g.key]
     if (dir !== undefined && rewritten.has(dir)) console.warn(`  warning: ${v} has no build and points to ${dir}/${g.key}.json, which this run rewrote`)
   }

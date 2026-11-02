@@ -117,7 +117,7 @@ function blocksJson(data: BedrockData, build: string, committed: (key: string) =
   const { blocks, lootTables } = data.blocks(build)
   const items: Items = data.items(build)
   const shapes = data.blockShapes(build).blocks
-  const lang = strings(data.language(build))
+  const lang = strings(data.language(build), build)
   const committedName = committedNames(committed('blocks'))
   const itemById = new Map(items.items.map((i) => [i.id, i]))
   const itemByName = new Map(items.items.map((i) => [i.name, i]))

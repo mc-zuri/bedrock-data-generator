@@ -64,6 +64,20 @@ function resultData(items: Items, byState: number[]): (o: RecipeStack) => number
 
 type Taken = { name: string; metadata?: number }
 
+/**
+ * A descriptor's item name. From 1.26.60 the server sends one with a data value as name:data
+ * (minecraft:acacia_planks:0), the data value also its metadata.
+ */
+function descriptorName(descriptor: string, metadata: number | undefined): string {
+  const suffix = `:${metadata}`
+
+  if (metadata === undefined || !descriptor.endsWith(suffix)) {
+    return descriptor
+  }
+
+  return descriptor.slice(0, -suffix.length)
+}
+
 class Resolver {
   readonly #ids = new Map<string, number>()
   readonly #tagged = new Map<string, string[]>()
@@ -103,10 +117,11 @@ class Resolver {
     }
 
     if ('descriptor' in i) {
-      const split = this.#complex.get(i.descriptor)
+      const descriptor = descriptorName(i.descriptor, i.metadata)
+      const split = this.#complex.get(descriptor)
 
       if (!split) {
-        return [{ name: i.descriptor, metadata: i.metadata }]
+        return [{ name: descriptor, metadata: i.metadata }]
       }
 
       if (i.metadata === undefined) {
@@ -116,7 +131,7 @@ class Resolver {
       const name = split.at(i.metadata)
 
       if (name === undefined || i.metadata < 0) {
-        throw new Error(`complex alias ${i.descriptor} has no data value ${i.metadata}`)
+        throw new Error(`complex alias ${descriptor} has no data value ${i.metadata}`)
       }
 
       return [{ name }]

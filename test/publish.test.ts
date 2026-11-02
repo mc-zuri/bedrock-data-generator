@@ -79,6 +79,27 @@ void test('a version made from no build is left as it is, and the next compares 
   assert.equal(paths['1.21.20'].language, 'bedrock/1.20.10')
 })
 
+void test('a version made from no build that pointed where the version before did still does', () => {
+  const data = bedrockDataOf({ '1.21.0.03': STONE, '1.21.2.02': STONE_AND_DIRT })
+  const mcData = minecraftDataOf(
+    {
+      '1.21.0': { version: 'bedrock/1.21.0', language: 'bedrock/1.21.0' },
+      '1.21.2': { version: 'bedrock/1.21.2', language: 'bedrock/1.21.0' },
+      '1.21.20': { version: 'bedrock/1.21.20', language: 'bedrock/1.21.0' },
+      '1.21.30': { version: 'bedrock/1.21.30', language: 'bedrock/1.21.0' },
+      '1.21.40': { version: 'bedrock/1.21.40', language: 'bedrock/1.20.10' },
+    },
+    { 'bedrock/1.21.0/language.json': JSON.stringify(STONE, null, 2), 'bedrock/1.20.10/language.json': JSON.stringify(STONE, null, 2) },
+  )
+  assert.deepEqual(run(mcData, data).get('language'), { new: 1, updated: 0, unchanged: 1, shared: 0, deleted: 0, notBuilt: 3, unsaid: 0 })
+  const paths = dataPaths(mcData)
+  assert.equal(paths['1.21.2'].language, 'bedrock/1.21.2')
+  assert.equal(paths['1.21.20'].language, 'bedrock/1.21.2')
+  assert.equal(paths['1.21.30'].language, 'bedrock/1.21.2', 'one after another')
+  assert.equal(paths['1.21.40'].language, 'bedrock/1.20.10', 'one of its own is left as it is')
+  assert.deepEqual(Object.keys(paths['1.21.20']), ['version', 'language'])
+})
+
 void test("files are written in the checkout's line ending", () => {
   const data = bedrockDataOf({ '1.21.0.03': STONE_AND_DIRT })
   const mcData = minecraftDataOf({ '1.21.0': { version: 'bedrock/1.21.0' } }, {}, '\r\n')

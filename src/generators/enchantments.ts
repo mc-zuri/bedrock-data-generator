@@ -52,7 +52,7 @@ function line(costs: number[], what: string): { a: number; b: number } {
 }
 
 function enchantmentsJson(data: BedrockData, build: string): Enchantment[] {
-  const lang = strings(data.language(build))
+  const lang = strings(data.language(build), build)
   const { enchantments } = data.enchantments(build)
   const byId = new Map(enchantments.map((e) => [e.id, e]))
   return enchantments.map((e) => {
