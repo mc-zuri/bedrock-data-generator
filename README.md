@@ -29,6 +29,8 @@ pnpm status                    # versions, source builds and output paths
 
 Set `GENERATE` in `.env` to comma-separated generator keys or `all` to replace the default selection.
 Explicit command-line keys override `GENERATE`; use names without `.json`.
+Set `GENERATE_EXCLUDE` to comma-separated keys to leave them out of any selection, such as
+`GENERATE_EXCLUDE=blockSelectionShapes,biomes pnpm generate`.
 
 Generation edits the local checkout without committing or pushing. Review with `git -C repos/minecraft-data status`.
 
@@ -81,7 +83,9 @@ See [bedrock-data's README](https://github.com/mc-zuri/bedrock-data#format) for 
 
 The [generate workflow](.github/workflows/generate.yml) runs every six hours, on pushes to `main`, or manually.
 It generates and tests minecraft-data, then force-pushes changes to the fork's `bedrock-data-sync` branch.
-A manual `base` input uses that fork branch as the base and writes `bedrock-data-sync-on-<base>`. Pull requests are opened manually.
+A manual `base` input uses that fork branch as the base and writes `bedrock-data-sync-on-<base>`. A manual `exclude` input
+(default `blockSelectionShapes,biomes`; clear it to generate them) leaves those files out. Scheduled and push runs exclude
+nothing. Pull requests are opened manually.
 
 Configure repository variables `BEDROCK_DATA_REPO` and `MINECRAFT_DATA_FORK` as `owner/repo`, optional `GENERATE`,
 and secret `MINECRAFT_DATA_DEPLOY_KEY` with a write deploy key for the fork.

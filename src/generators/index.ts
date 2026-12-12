@@ -62,21 +62,28 @@ export interface Generator {
 /** What `pnpm generate` writes where neither it nor GENERATE names files: those of the pull request open to PrismarineJS */
 export const DEFAULT_KEYS = ['blocks', 'blockStates', 'blockCollisionShapes', 'blockSelectionShapes', 'materials', 'items', 'biomes']
 
-/** The generators of `keys` (`all`: every one; none: DEFAULT_KEYS'), in the order they run */
-export function generatorsOf(keys: string[]): Generator[] {
+/** The generators of `keys` (`all`: every one; none: DEFAULT_KEYS') but those of `exclude`, in the order they run */
+export function generatorsOf(keys: string[], exclude: string[] = []): Generator[] {
   const wanted = keys.length ? keys : DEFAULT_KEYS
-
-  if (wanted.includes('all')) {
-    return generators
-  }
-
-  const unknown = wanted.filter((k) => !generators.some((g) => g.key === k))
+  const unknown = [...wanted, ...exclude].filter((k) => k !== 'all' && !generators.some((g) => g.key === k))
 
   if (unknown.length) {
     throw new Error(`no generator ${unknown.join(', ')}: ${generators.map((g) => g.key).join(', ')}, or all`)
   }
 
-  return generators.filter((g) => wanted.includes(g.key))
+  const selected = wanted.includes('all') ? generators : generators.filter((g) => wanted.includes(g.key))
+
+  if (!exclude.length) {
+    return selected
+  }
+
+  const left = selected.filter((g) => !exclude.includes(g.key))
+
+  if (!left.length) {
+    throw new Error(`nothing to generate: ${exclude.join(', ')} excluded from ${selected.map((g) => g.key).join(', ')}`)
+  }
+
+  return left
 }
 
 export const generators: Generator[] = [

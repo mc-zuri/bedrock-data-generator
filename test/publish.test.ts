@@ -136,3 +136,21 @@ void test("the files generated: those named, all, or where none are, the pull re
   assert.equal(generatorsOf(['all']), generators)
   assert.throws(() => generatorsOf(['windows']), /no generator windows: .*, or all/)
 })
+
+void test("the files excluded are left out of those named, all, or the pull request's", () => {
+  assert.deepEqual(
+    generatorsOf([], ['blockSelectionShapes', 'biomes']).map((g) => g.key),
+    ['blocks', 'blockStates', 'blockCollisionShapes', 'items', 'materials'],
+  )
+  assert.deepEqual(
+    generatorsOf(['all'], ['biomes']).map((g) => g.key),
+    generators.filter((g) => g.key !== 'biomes').map((g) => g.key),
+  )
+  assert.deepEqual(
+    generatorsOf(['blocks', 'language'], ['biomes']).map((g) => g.key),
+    ['blocks', 'language'],
+    'one not selected is no error',
+  )
+  assert.throws(() => generatorsOf([], ['biome']), /no generator biome: /)
+  assert.throws(() => generatorsOf(['biomes'], ['biomes']), /nothing to generate/)
+})
