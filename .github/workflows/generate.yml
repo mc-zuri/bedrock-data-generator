@@ -18,6 +18,10 @@ on:
         description: "The fork's branch to generate onto (data: the pull request's files); empty: upstream master"
         required: false
         default: ''
+      exclude:
+        description: "Files not to generate: generators' keys, comma-separated; empty: none"
+        required: false
+        default: 'blockSelectionShapes,biomes'
   schedule:
     - cron: '47 */6 * * *'
   push:
@@ -38,6 +42,8 @@ jobs:
       MINECRAFT_DATA_DIR: minecraft-data
       # the files generated (.env.example); unset, those of the pull request open to PrismarineJS
       GENERATE: ${{ vars.GENERATE }}
+      # run by hand, the files left out of those (the exclude input); scheduled and on push, none
+      GENERATE_EXCLUDE: ${{ inputs.exclude }}
       BASE: ${{ inputs.base }}
       SYNC_BRANCH: ${{ inputs.base && format('bedrock-data-sync-on-{0}', inputs.base) || 'bedrock-data-sync' }}
     steps:

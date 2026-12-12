@@ -1,6 +1,6 @@
 import { BedrockData } from './bedrockData.ts'
 import { ensureCheckout } from './checkout.ts'
-import { BEDROCK_DATA_DIR, GENERATE, MINECRAFT_DATA_DIR, MINECRAFT_DATA_FORK, VERSIONS_FILE } from './config.ts'
+import { BEDROCK_DATA_DIR, GENERATE, GENERATE_EXCLUDE, MINECRAFT_DATA_DIR, MINECRAFT_DATA_FORK, VERSIONS_FILE } from './config.ts'
 import { DEFAULT_KEYS, generators, generatorsOf } from './generators/index.ts'
 import { bedrockDataPaths, generate } from './publish.ts'
 import { errorMessage } from './util.ts'
@@ -17,7 +17,7 @@ const steps: Record<string, Step> = {
 }
 
 function generateFiles(keys: string[]): void {
-  const gens = generatorsOf(keys.length ? keys : GENERATE)
+  const gens = generatorsOf(keys.length ? keys : GENERATE, GENERATE_EXCLUDE)
   ensureCheckout(MINECRAFT_DATA_DIR, MINECRAFT_DATA_FORK)
   const data = new BedrockData(BEDROCK_DATA_DIR)
   console.log(`generate: ${data.root} -> ${MINECRAFT_DATA_DIR}: ${gens.map((g) => g.key).join(', ')}`)
@@ -54,7 +54,7 @@ function usage(): string {
   return [
     'usage: pnpm <step> [files...]',
     ...Object.entries(steps).map(([name, step]) => `  ${name.padEnd(width)}  ${step.about}`),
-    `files: ${generators.map((g) => g.key).join(', ')}, or all; none means GENERATE's (.env), else ${DEFAULT_KEYS.join(', ')}`,
+    `files: ${generators.map((g) => g.key).join(', ')}, or all; none means GENERATE's (.env), else ${DEFAULT_KEYS.join(', ')}; GENERATE_EXCLUDE's are left out`,
   ].join('\n')
 }
 

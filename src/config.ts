@@ -18,9 +18,15 @@ export const MINECRAFT_DATA_DIR = pathSetting('MINECRAFT_DATA_DIR', join('repos'
 export const MINECRAFT_DATA_FORK = process.env.MINECRAFT_DATA_FORK || PRISMARINE_MINECRAFT_DATA
 // the files `pnpm generate` writes where it names none: generators' keys, comma-separated, or all; unset, those of the
 // pull request open to PrismarineJS (generators/index.ts: DEFAULT_KEYS)
-export const GENERATE = (process.env.GENERATE ?? '')
-  .split(',')
-  .map((k) => k.trim())
-  .filter(Boolean)
+export const GENERATE = keysOf(process.env.GENERATE)
+// generators' keys, comma-separated, left out of whatever is generated
+export const GENERATE_EXCLUDE = keysOf(process.env.GENERATE_EXCLUDE)
+
+function keysOf(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((k) => k.trim())
+    .filter(Boolean)
+}
 // the minecraft-data version -> exact build pins
 export const VERSIONS_FILE = join(ROOT, 'versions.json')
